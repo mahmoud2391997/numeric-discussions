@@ -19,21 +19,27 @@ const operationIcons: Record<OperationType, React.ReactElement> = {
 const ReplyForm: React.FC<ReplyFormProps> = ({ onSubmit, onCancel }) => {
   const [operation, setOperation] = useState<OperationType>(OperationType.ADD);
   const [operand, setOperand] = useState('');
-  const [error, setError] = useState('');
+  const [operandError, setOperandError] = useState('');
+
+  const validate = () => {
+    const num = parseFloat(operand);
+    if (isNaN(num)) {
+      setOperandError('Please enter a valid number.');
+      return false;
+    }
+    if (operation === OperationType.DIVIDE && num === 0) {
+      setOperandError('Cannot divide by zero.');
+      return false;
+    }
+    setOperandError('');
+    return true;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const num = parseFloat(operand);
-    if (isNaN(num)) {
-      setError('Please enter a valid number.');
-      return;
+    if (validate()) {
+      onSubmit(operation, parseFloat(operand));
     }
-    if (operation === OperationType.DIVIDE && num === 0) {
-      setError("Cannot divide by zero.");
-      return;
-    }
-    setError('');
-    onSubmit(operation, num);
   };
 
   return (
@@ -54,22 +60,24 @@ const ReplyForm: React.FC<ReplyFormProps> = ({ onSubmit, onCancel }) => {
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          value={operand}
-          onChange={(e) => setOperand(e.target.value)}
-          placeholder="Your number"
-          className="flex-grow w-full px-3 py-2 border rounded-md dark:bg-gray-600 dark:border-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        />
-        <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
-          Submit
-        </button>
-        <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600">
-          Cancel
-        </button>
+      <div className="flex flex-col">
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={operand}
+            onChange={(e) => setOperand(e.target.value)}
+            placeholder="Your number"
+            className="flex-grow w-full px-3 py-2 border rounded-md dark:bg-gray-600 dark:border-gray-500 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
+            Submit
+          </button>
+          <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600">
+            Cancel
+          </button>
+        </div>
+        {operandError && <p className="text-red-500 text-sm mt-1">{operandError}</p>}
       </div>
-      {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
     </form>
   );
 };
